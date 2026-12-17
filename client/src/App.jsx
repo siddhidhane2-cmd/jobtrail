@@ -85,6 +85,7 @@ export default function App() {
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
           <option value="company">Company A–Z</option>
+          <option value="salary_desc">Salary: high to low</option>
         </select>
         {hasFilters && <button type="button" className="btn btn-quiet" onClick={clear}>Clear filters</button>}
       </div>
