@@ -29,6 +29,6 @@ exports.validateList = [
   query('status').optional().isIn(STATUSES).withMessage(`Status must be one of: ${STATUSES.join(', ')}`),
   query('page').optional().isInt({ min: 1 }).withMessage('Page must be 1 or more'),
   query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Limit must be between 1 and 100'),
-  query('sort').optional().isIn(['newest', 'oldest', 'company']).withMessage('Sort must be newest, oldest or company'),
+  query('sort').optional().isIn(['newest', 'oldest', 'company', 'salary_desc']).withMessage('Sort must be newest, oldest, company or salary_desc'),
   handle,
 ];
