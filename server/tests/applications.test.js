@@ -80,6 +80,25 @@ describe('GET /api/applications', () => {
   });
 });
 
+describe('GET /api/applications with sort=salary_desc', () => {
+  beforeEach(async () => {
+    await Application.create([
+      { company: 'A', role: 'R1', status: 'applied', salary: 5000 },
+      { company: 'B', role: 'R2', status: 'applied', salary: 9000 },
+      { company: 'C', role: 'R3', status: 'applied', salary: null },
+    ]);
+  });
+
+  it('orders items by salary descending', async () => {
+    const res = await request(app).get('/api/applications?sort=salary_desc');
+    expect(res.status).toBe(200);
+    expect(res.body.items.map((x) => x.company)).toEqual(['B', 'A', 'C']);
+  });
+  it('rejects an invalid sort value', async () => {
+    expect((await request(app).get('/api/applications?sort=bogus')).status).toBe(400);
+  });
+});
+
 describe('GET /api/applications/stats', () => {
   it('counts every status, including empty ones', async () => {
     await Application.create([{ company: 'A', role: 'R', status: 'offer' }, { company: 'B', role: 'R', status: 'offer' }]);
