@@ -1,7 +1,7 @@
 const Application = require('../models/Application');
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const SORTS = { newest: { appliedDate: -1, _id: -1 }, oldest: { appliedDate: 1, _id: 1 }, company: { company: 1 } };
+const SORTS = { newest: { appliedDate: -1, _id: -1 }, oldest: { appliedDate: 1, _id: 1 }, company: { company: 1 }, salary_desc: { salary: -1, _id: -1 } };
 const ALLOWED = ['company', 'role', 'location', 'status', 'appliedDate', 'salary', 'jobUrl', 'notes'];
 const pick = (obj) => Object.fromEntries(ALLOWED.filter((k) => k in obj).map((k) => [k, obj[k]]));
 
