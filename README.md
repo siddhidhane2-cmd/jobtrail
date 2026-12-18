@@ -1,98 +1,134 @@
-# JobTrail – Job Application Tracker (MERN)
+JobTrail – Job Application Tracker (MERN)
 
-JobTrail helps job seekers keep every application in one place. Instead of scattered spreadsheets and email threads, you see a single pipeline (wishlist → applied → interview → offer → rejected), search it, and update stages in one click.
+JobTrail helps job seekers keep every application in one place. Instead of scattered spreadsheets and email threads, you see a single pipeline (wishlist → applied → interview → offer → rejected), search it, sort it, and update stages in one click.
 
-## Features
-- Add, edit, and delete applications (company, role, location, stage, applied date, salary, job link, notes)
-- **Pipeline bar**: live counts per stage; click a stage to filter
-- Search by company or role (debounced), sort, and pagination
-- Change a stage directly from the list
-- Server-side validation with field-level error messages shown in the form
-- Friendly handling of API-offline, 404, and empty states
+Demo video: Watch the walkthrough
 
-## Tech stack
-| Layer | Tools |
-|---|---|
-| Database | MongoDB, Mongoose |
-| Backend | Node.js, Express, express-validator, helmet, cors, morgan |
-| Frontend | React 18, Vite |
-| Tests | Jest, Supertest, mongodb-memory-server |
-
-## Architecture
-```
+Features
+Add, edit, and delete applications (company, role, location, stage, applied date, salary, job link, notes)
+Pipeline bar: live counts per stage; click a stage to filter
+Search by company or role (debounced)
+Sort by newest, oldest, company A–Z, or salary (high to low)
+Pagination
+Change a stage directly from the list
+Server-side validation with field-level error messages shown in the form
+Friendly handling of API-offline, 404, and empty states
+Tech stack
+Layer	Tools
+Database	MongoDB (local or Atlas), Mongoose
+Backend	Node.js, Express, express-validator, helmet, cors, morgan
+Frontend	React 18, Vite
+Tests	Jest, Supertest, mongodb-memory-server
+Architecture
 Browser (React + Vite) ──/api proxy──▶ Express API ──▶ Mongoose ──▶ MongoDB
 
 server/src
-  app.js                    Express app (middleware + routes), exported for tests
-  server.js                 Loads env, connects to MongoDB, starts listening
-  config/db.js              Mongo connection
-  models/Application.js     Schema, enum of stages, indexes
-  routes/                   URL → controller mapping
-  controllers/              Request handling and queries
-  middleware/validate.js    Input validation rules
+  app.js                      Express app (middleware + routes), exported for tests
+  server.js                   Loads env, connects to MongoDB, starts listening
+  config/db.js                Mongo connection (fails after 10s if unreachable)
+  models/Application.js       Schema, enum of stages, indexes
+  routes/                     URL → controller mapping
+  controllers/                Request handling and queries
+  middleware/validate.js      Input validation rules
   middleware/errorHandler.js  Central JSON errors (400 / 404 / 500)
 client/src
-  api/client.js             fetch wrapper + ApiError
-  components/               Pipeline, ApplicationList, ApplicationForm
-  App.jsx                   State, filters, data loading
-```
+  api/client.js               fetch wrapper + ApiError
+  components/                 Pipeline, ApplicationList, ApplicationForm
+  App.jsx                     State, filters, data loading
+API
+Method	Endpoint	Purpose
+GET	/api/health	Health check
+GET	/api/applications?status=&search=&sort=&page=&limit=	List with filters and pagination (sort: newest, oldest, company, salary_desc)
+GET	/api/applications/stats	Counts per stage
+GET	/api/applications/:id	One application
+POST	/api/applications	Create
+PUT	/api/applications/:id	Update (partial)
+DELETE	/api/applications/:id	Delete
 
-### API
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/health` | Health check |
-| GET | `/api/applications?status=&search=&sort=&page=&limit=` | List with filters and pagination |
-| GET | `/api/applications/stats` | Counts per stage |
-| GET | `/api/applications/:id` | One application |
-| POST | `/api/applications` | Create |
-| PUT | `/api/applications/:id` | Update (partial) |
-| DELETE | `/api/applications/:id` | Delete |
+Errors return JSON: { "message": "Validation failed", "errors": [{ "field": "company", "message": "Company is required" }] }
 
-Errors return JSON: `{ "message": "Validation failed", "errors": [{ "field": "company", "message": "Company is required" }] }`
+Setup
 
-## Setup
-**Prerequisites:** Node.js 18+, and MongoDB running locally or a MongoDB Atlas connection string.
+Prerequisites: Node.js 18+, and either a local MongoDB or a free MongoDB Atlas cluster.
 
-```bash
-git clone <your-repo-url> && cd jobtrail
+bash
+git clone https://github.com/siddhidhane2-cmd/jobtrail.git && cd jobtrail
 npm run install:all
-cp server/.env.example server/.env     # edit MONGO_URI if needed
-```
+cp server/.env.example server/.env
 
-## Run
+Edit server/.env and set MONGO_URI:
+
+Local MongoDB: mongodb://127.0.0.1:27017/jobtrail (the default)
+Atlas: mongodb+srv://<user>:<password>@<cluster>.mongodb.net/jobtrail?retryWrites=true&w=majority (create a database user, and allow your IP under Network Access)
+
+Never commit server/.env; it is git-ignored.
+
+Run
+
 Open two terminals:
-```bash
+
+bash
 npm run dev:server    # API on http://localhost:5001
 npm run dev:client    # App on http://localhost:5173
-```
 
-## Tests
-```bash
+The API uses port 5001 because macOS reserves port 5000 for AirPlay Receiver.
+
+Tests
+bash
 npm test
-```
-Backend tests use an in-memory MongoDB (downloaded automatically on first run, so internet access is needed once). They cover create/read/update/delete, validation, filters, search, pagination, stats, malformed ids, missing records, and bad JSON.
 
-## Screenshots
-Add your screenshots to `docs/screenshots/` and link them here:
-- `![Dashboard](docs/screenshots/dashboard.png)`
-- `![Add form with validation](docs/screenshots/form-validation.png)`
+21 backend tests run against an in-memory MongoDB (downloaded on first run, so internet access is needed once). They cover create/read/update/delete, validation, filters, search (including regex characters), pagination, stats, salary sorting, malformed ids, missing records, and bad JSON.
 
-## Known limitations
-- No user accounts: all data is shared in one collection
-- No automated frontend tests
-- Search uses a case-insensitive regex, which is fine for small data sets but not indexed
-- Sorting by "newest" uses applied date, not creation time
-- No undo for deletes (a confirmation prompt is shown instead)
+I also checked that the salary-sort test can actually fail: I flipped the sort direction, saw 20 passed, 1 failed, then restored it and got 21 passed.
 
-## AI development experience (Code0)
-> **Fill this in honestly from your own use of the Code0 extension.** Reviewers evaluate this section, so describe what really happened.
+Screenshots
+	
+Dashboard	Form validation
+Search	Salary sort
+Data in Atlas	Tests passing
+AI development experience (Code0)
 
-I used the Code0 VS Code extension while building and reviewing this project. For each task: what I asked, what it produced, what I checked myself, and the outcome.
+How the project was built. The initial project scaffold (backend, frontend and first test suite) was generated with Claude, a general AI assistant, outside Code0. I set it up, ran it, fixed the environment problems below, and read through the code. I then used the Code0 VS Code extension (agent: Code-Zero, provider: OpenRouter, model: Auto free) for the three tasks below. For each one I checked its output against the real code instead of taking it on trust.
 
-| # | Task | How Code0 helped | What I verified independently | Outcome |
-|---|---|---|---|---|
-| 1 | Understanding the codebase | _e.g. asked it to explain how a request flows from route to controller to model_ | _Read the files and traced the flow myself_ | |
-| 2 | API creation | _e.g. drafted validation rules for create/update_ | _Sent invalid payloads with curl/Postman and checked the 400 responses_ | |
-| 3 | Debugging | _e.g. helped find why `/stats` matched `/:id`_ | _Reproduced the bug, then confirmed the fix with a test_ | |
-| 4 | Refactoring | _e.g. moved error handling into central middleware_ | _Re-ran the full test suite_ | |
-| 5 | Testing | _e.g. suggested edge cases such as regex input in search_ | _Ran each test and checked it fails when the code is broken_ | |
+Task 1: Understanding the codebase (request flow)
+Asked: "Explain how a request flows from ApplicationForm.jsx to the database. Name the files and functions involved."
+How it helped: it gave a clear ordered trace: ApplicationForm.jsx → App.jsx (api.create / api.update) → client.js → routes → applicationController.create (pick) → Application model → MongoDB.
+Verified independently: opened each named file and compared the claims. The route, controller, pick(), schema fields and status values were correct. One claim was wrong: it said app.js calls connectDB(...). grep -rn "connectDB" server/src shows the call is in server.js (the function is defined in config/db.js).
+Outcome: a useful orientation, accurate apart from that one error.
+Evidence: code0-task1-request-flow.png, code0-task1-verification.png
+Task 2: Planning and adding a "Salary: high to low" sort
+Asked: "Add a 'Salary: high to low' option to the sort dropdown, including the backend sort. Plan first."
+How it helped: Code0 wrote a plan, waited for my approval, then built it on a new branch (code0/salary-sort-plan) in four commits: validation, sort mapping, dropdown option, test.
+What I caught: its first plan did not mention server/src/middleware/validate.js, where validateList only allowed newest, oldest and company (line 32). It also said an unknown sort would "default to newest". In fact the API would have returned a 400 and the new dropdown option would have failed. I sent a correction; the revised plan added the validation change, a stable { salary: -1, _id: -1 } order and a test. (Resubmitting the plan failed once until the agent supplied the phases field.)
+Verified independently: reviewed git diff main (only the four intended files changed), grep for salary_desc, npm test (21 passing), and manually tried the sort in the app. I also flipped salary: -1 to salary: 1 to confirm the new test fails (20 passed, 1 failed), then restored it.
+Outcome: merged into main. The feature works and is tested.
+Evidence: code0-task2-correction.png, salary-sort.png, tests-passing.png
+Task 3: Reviewing the controller for bugs
+Asked: "Review applicationController.js for bugs or weak spots... Do not change any files."
+How it helped: it returned eight points quickly (about 24 seconds).
+Verified independently: I checked each point against the model, validate.js and the routes, and with curl:
+Code0's claim	My check	Result
+Application.STATUSES may not exist	grep shows module.exports.STATUSES in the model	Wrong
+Invalid sort silently defaults	?sort=bogus returns 400	Not reachable
+Bad id returns 404 instead of 400	/applications/123 returns 400	Wrong
+pick() crashes on missing/null body	empty POST and null body both return 400	Wrong
+Empty update is a silent no-op	PUT {} returns 200 and only bumps updatedAt	Correct, minor
+Outcome: only one minor valid point. Code0 read this one file and never opened the validation middleware or the model, so most of its "bugs" were already handled elsewhere. Reviews like this need checking before anyone acts on them.
+Evidence: code0-task3-review.png, code0-task3-verification.png
+Observations about the tool
+Chat did not work until I connected an OpenRouter account (the error message was clear and told me how).
+The free model has a daily request limit (a plan-and-build cycle used most of mine).
+Code0 asks which branch to build on and waits for plan approval before touching files, which made the review easy.
+The Marketplace page says a coding-agent CLI is required; in my setup the built-in Code-Zero agent worked without one.
+Bugs found and fixed
+Issue	Cause	Fix
+API failed to start on port 5000 (EADDRINUSE)	macOS AirPlay Receiver uses port 5000	Default port changed to 5001 (server .env.example, Vite proxy, README)
+Server hung silently when MongoDB was unreachable	.env still pointed at a local MongoDB that was not installed; Mongoose waits ~30s with no output	Added serverSelectionTimeoutMS: 10000 in config/db.js so it fails fast with a clear error
+Planned salary sort would have returned 400	validate.js did not allow the new sort value (caught in Code0's first plan)	Validation updated, plus a test
+Known limitations
+No user accounts: all data is shared in one collection
+No automated frontend tests
+Search uses a case-insensitive regex, which is fine for small data sets but not indexed; the model also declares a text index that the search does not use
+An empty PUT is accepted and only updates updatedAt
+"Newest" sorts by applied date, not creation time
+No undo for deletes (a confirmation prompt is shown instead)
